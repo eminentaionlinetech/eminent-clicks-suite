@@ -1,6 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
+async function processReminderRequest(request: Request): Promise<Response> {
+  const authFailure = await authenticateCronRequest(request);
+  if (authFailure) return authFailure;
+
+  try {
+    const { runReminderSweep } = await import("@/server/reminders-engine");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const summary = await runReminderSweep({ claimClient: supabaseAdmin, limit: 50 });
+    const startedAt = new Date().toISOString();
+    console.log(
+      `[reminders] sweep ${startedAt}: claimed=${summary.claimed} recovered=${summary.recovered} counts=${JSON.stringify(summary.counts)}`
+    );
+    return Response.json({ ok: true, ...summary });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.error("[reminders] sweep failed:", detail);
+    return Response.json({ ok: false, error: detail }, { status: 500 });
+  }
+}
+
 /**
  * Scheduled PayChaser reminder dispatcher.
  *
@@ -13,25 +33,8 @@ import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 export const Route = createFileRoute("/api/public/jobs/process-invoice-reminders")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        const authFailure = await authenticateCronRequest(request);
-        if (authFailure) return authFailure;
-
-        try {
-          const { runReminderSweep } = await import("@/server/reminders-engine");
-          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const summary = await runReminderSweep({ claimClient: supabaseAdmin, limit: 50 });
-          const startedAt = new Date().toISOString();
-          console.log(
-            `[reminders] sweep ${startedAt}: claimed=${summary.claimed} recovered=${summary.recovered} counts=${JSON.stringify(summary.counts)}`
-          );
-          return Response.json({ ok: true, ...summary });
-        } catch (error) {
-          const detail = error instanceof Error ? error.message : String(error);
-          console.error("[reminders] sweep failed:", detail);
-          return Response.json({ ok: false, error: detail }, { status: 500 });
-        }
-      },
+      GET: async ({ request }) => processReminderRequest(request),
+      POST: async ({ request }) => processReminderRequest(request),
     },
   },
 });
