@@ -12,6 +12,7 @@
 
 ## Open
 - [ ] Recheck current PayChaser provider connections and report the live readiness state
+- [ ] Diagnose existing Meta Business Platform connection recognition and PayChaser credential mapping
 - [ ] Delivery provider secrets: RESEND_API_KEY + RESEND_FROM_EMAIL, META_WHATSAPP_TOKEN (+ phone number ID / template name), TERMII_API_KEY + TERMII_SENDER_ID — until added, channels record Not Configured and nothing sends
 - [ ] Real message delivery test once a provider is configured (needs owner approval before contacting real customers)
 - [ ] End-to-end and security testing

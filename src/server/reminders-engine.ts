@@ -128,18 +128,20 @@ function isNotConfiguredError(message: string): boolean {
 async function sendEmail(task: ReminderTask, message: string): Promise<string> {
   const apiKey = process.env["RESEND_API_KEY"];
   const fromEmail = process.env["RESEND_FROM_EMAIL"];
-  if (!apiKey || !fromEmail) {
-    throw new Error("Email channel not configured: RESEND_API_KEY or RESEND_FROM_EMAIL is missing.");
+  const lovableApiKey = process.env["LOVABLE_API_KEY"];
+  if (!apiKey || !fromEmail || !lovableApiKey) {
+    throw new Error("Email channel not configured: the Resend connection, sender address, or secure gateway credentials are missing.");
   }
   const recipient = task.out_customer_email;
   const html = `<div>${message
     .split("\n")
     .map((l) => l.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c))
     .join("<br />")}</div>`;
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${lovableApiKey}`,
+      "X-Connection-Api-Key": apiKey,
       "Content-Type": "application/json",
       "Idempotency-Key": `paychaser-reminder-${task.out_reminder_id}`,
     },
@@ -151,8 +153,14 @@ async function sendEmail(task: ReminderTask, message: string): Promise<string> {
       html,
     }),
   });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(`Resend API ${response.status}: ${JSON.stringify(body)}`);
+  const responseBody = await response.text();
+  if (!response.ok) throw new Error(`Resend API ${response.status}: ${responseBody}`);
+  let body: { id?: unknown } = {};
+  try {
+    body = JSON.parse(responseBody) as { id?: unknown };
+  } catch {
+    body = {};
+  }
   if (!body?.id) throw new Error("Resend response did not include a message ID.");
   return String(body.id);
 }
@@ -328,7 +336,11 @@ async function resetNotConfiguredForConfiguredChannels(admin: AdminClient, onlyU
     {
       channel: "email",
       marker: "Email channel not configured%",
-      configured: Boolean(process.env["RESEND_API_KEY"] && process.env["RESEND_FROM_EMAIL"]),
+      configured: Boolean(
+        process.env["RESEND_API_KEY"] &&
+          process.env["RESEND_FROM_EMAIL"] &&
+          process.env["LOVABLE_API_KEY"]
+      ),
     },
     {
       channel: "whatsapp",
