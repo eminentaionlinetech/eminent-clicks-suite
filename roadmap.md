@@ -9,10 +9,12 @@
 - [x] Landing page, settings page, admin payments review, all five tool modules with real CRUD
 - [x] Logo assets verified and shown across the site; Google site verification tag set
 - [x] PayChaser automated reminders end-to-end: claiming (duplicate-safe, catch-up windows, bounded retries), dispatcher engine, hourly managed schedule, manual "Check Invoices Now", per-channel not-configured status
+- [x] PayChaser live readiness check: original backend healthy, hourly schedule active, Resend linked, and no unauthenticated reminder execution allowed
+- [x] WhatsApp diagnosis: no WhatsApp connector or WhatsApp credentials are linked to this project; no messages sent
 
 ## Open
-- [ ] Recheck current PayChaser provider connections and report the live readiness state
-- [ ] Diagnose existing Meta Business Platform connection recognition and PayChaser credential mapping
-- [ ] Delivery provider secrets: RESEND_API_KEY + RESEND_FROM_EMAIL, META_WHATSAPP_TOKEN (+ phone number ID / template name), TERMII_API_KEY + TERMII_SENDER_ID — until added, channels record Not Configured and nothing sends
+- [ ] Resend sender address: provided address does not match the verified eminentclick.com.ng domain; sending stays disabled until a matching sender is chosen
+- [ ] WhatsApp project authorization: the existing Meta Business Platform account is not visible as a linked WhatsApp Business connection; no credentials or account IDs are available to PayChaser
+- [ ] Termii setup: API credential, account base URL, and registered sender ID are not configured
 - [ ] Real message delivery test once a provider is configured (needs owner approval before contacting real customers)
 - [ ] End-to-end and security testing
