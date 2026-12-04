@@ -14,7 +14,7 @@
 
 ## Open
 - [ ] Resend sender address: provided address does not match the verified eminentclick.com.ng domain; sending stays disabled until a matching sender is chosen
-- [ ] Recheck the newly completed Meta authorization, link its existing WhatsApp Business account to this project, and verify PayChaser's secure credential path
+- [ ] WhatsApp linking is blocked: no WhatsApp Business connection is visible in this workspace and no WhatsApp secrets are configured; make the existing connection shareable/linkable to this project, then verify PayChaser credentials without sending messages
 - [ ] Termii setup: API credential, account base URL, and registered sender ID are not configured
 - [ ] Real message delivery test once a provider is configured (needs owner approval before contacting real customers)
 - [ ] End-to-end and security testing
